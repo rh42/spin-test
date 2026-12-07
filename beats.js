@@ -284,6 +284,7 @@ $('closerSource').textContent = ui.source;
 let copyReset = null;
 $('shareAct').addEventListener('click', async () => {
   clearTimeout(copyReset);
+  $('shareStatus').textContent = '';   // emptied first, so a second press announces again
   try {
     await navigator.clipboard.writeText(sharePayload());
     $('shareAct').textContent = ui.copied;
@@ -293,9 +294,11 @@ $('shareAct').addEventListener('click', async () => {
     // fallback is to say so rather than to fail silently.
     $('shareAct').textContent = ui.copyFailed;
   }
+  $('shareStatus').textContent = $('shareAct').textContent;
   copyReset = setTimeout(() => {
     $('shareAct').textContent = ui.copy;
     $('share').classList.remove('done');
+    $('shareStatus').textContent = '';
   }, 2400);
 });
 
@@ -922,8 +925,15 @@ $('progress').addEventListener('click', e => {
   const f = (e.clientX - r.left) / r.width;
   go(Math.max(0, Math.min(BEATS.length - 1, Math.floor(f * BEATS.length))));
 });
+const rearmGloss = e => e.target.closest('.gloss')?.classList.remove('dismissed');
+$('narration').addEventListener('pointerover', rearmGloss);
+$('narration').addEventListener('focusin', rearmGloss);
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { $('sheet').classList.remove('show'); return; }
+  if (e.key === 'Escape') {
+    if ($('sheet').classList.contains('show')) $('sheet').classList.remove('show');
+    else document.querySelectorAll('#narration .gloss').forEach(g => g.classList.add('dismissed'));
+    return;
+  }
   if ($('sheet').classList.contains('show')) return;
   // Arrows are page navigation and never a control's own key, so they read the same wherever
   // focus is sitting. Space and Enter do belong to a focused control: leave those to the
@@ -944,6 +954,7 @@ $('legendNarrator').textContent = ui.narrator;
 $('legendPartner').textContent = ui.partner;
 $('next').textContent = ui.next;
 $('back').textContent = ui.back;
+$('back').setAttribute('aria-label', ui.backLabel);
 $('gateLine').textContent = gateCopy.line;
 $('gateSend').textContent = gateCopy.send;
 $('gateSend').href = gateCopy.mailto;

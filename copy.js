@@ -13,6 +13,7 @@
 export const ui = {
   next: 'next',
   back: '◂',
+  backLabel: 'back',
   narrator: 'myelin (me)',
   partner: 'receptor density',
   held: '· held still',

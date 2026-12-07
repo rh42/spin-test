@@ -294,6 +294,9 @@
   }
   #narration .gloss:focus { outline: none; }
   #narration .gloss:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  /* Escape hides an open gloss without the pointer or focus having to move. beats.js clears
+     the class the next time the term is hovered or focused. */
+  #narration .gloss.dismissed::after { opacity: 0; visibility: hidden; }
 
 
   /* the closer */
@@ -337,8 +340,8 @@
   /* Folded into the sentence, because this is where 7,140 is being claimed. */
   #closer .cite { margin-left: .5ch; font-size: var(--fine); color: var(--dim);
     text-underline-offset: 3px; pointer-events: auto; white-space: nowrap;
-    opacity: 0; transition: opacity .6s var(--ease); }
-  #closer .cite.show { opacity: 1; }
+    opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s .6s; }
+  #closer .cite.show { opacity: 1; visibility: visible; transition: opacity .6s var(--ease); }
   #closer .cite:hover { color: var(--ink); }
 
   /* ── the narrator's voice ─────────────────────────────────────────────────────────
@@ -362,8 +365,13 @@
   #colophon { position: fixed; left: var(--margin); bottom: 30px; z-index: 3;
     max-width: min(46ch, 44%); display: flex; flex-direction: column;
     align-items: flex-start; gap: 10px;
-    opacity: 0; transition: opacity .8s var(--ease); pointer-events: none; }
-  #colophon.show { opacity: 1; }
+    /* Opacity alone leaves the links focusable and clickable. Visibility takes them out of the
+       tab order, hit testing and the accessibility tree; the delay holds it until the fade ends. */
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .8s var(--ease), visibility 0s .8s; }
+  #colophon.show { opacity: 1; visibility: visible; transition: opacity .8s var(--ease); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; }
   #colophon .src { font-size: var(--fine); line-height: 1.5; color: var(--dim); text-wrap: pretty; }
   #colophon a { font-size: var(--fine); color: var(--dim); text-underline-offset: 3px;
     pointer-events: auto; }
@@ -798,6 +806,9 @@
       </div>
       <a id="moreLink" target="_blank" rel="noopener"></a>
     </div>
+    <!-- Outside #colophon, which stays hidden until the poster: a live region has to be in the
+         accessibility tree before its text changes, or the change is not announced. -->
+    <p id="shareStatus" class="sr-only" role="status"></p>
   </section>
 
   <section id="work">
